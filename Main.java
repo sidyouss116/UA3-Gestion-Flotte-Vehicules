@@ -9,39 +9,45 @@ import Youssef.Vehicule;
 import java.io.IOException;
 import java.util.List;
 
-/**
- * Point d'entree - Gestion d'une flotte de vehicules (UA3 Projet 3).
- * Membres: Youssef (sidyouss116), Israel (2746640-blip)
- */
+// Programme principal - flotte de vehicules
+// Youssef + Israel
 public class Main {
     public static void main(String[] args) {
-        String cheminCsv = args.length > 0 ? args[0] : "data/vehicules.csv";
-        System.out.println("=== UA3 Projet 3: Gestion d'une flotte de vehicules ===");
-        System.out.println("Chargement: " + cheminCsv);
+        String cheminCsv = "data/vehicules.csv";
+        if (args.length > 0) {
+            cheminCsv = args[0];
+        }
+
+        System.out.println("Gestion flotte de vehicules");
+        System.out.println("Fichier: " + cheminCsv);
 
         try {
             CsvLoader loader = new CsvLoader();
             List<Vehicule> vehicules = loader.charger(cheminCsv);
-            System.out.println("Vehicules charges avec succes: " + vehicules.size());
+            System.out.println("Nb vehicules charges: " + vehicules.size());
 
             GestionFlotte flotte = new GestionFlotte(vehicules);
             flotte.afficherFlotte();
 
-            // Demonstration location / retour
-            System.out.println("\n--- Demonstration location ---");
+            // test location
+            System.out.println();
+            System.out.println("--- test location ---");
             try {
                 double tarif = flotte.louer("V001", 3);
-                System.out.printf("Location V001 (3 jours) -> %.2f $%n", tarif);
+                System.out.println("Location V001 3 jours = " + tarif + " $");
                 flotte.retourner("V001", 250);
-                System.out.println("Retour V001 (+250 km)");
-            } catch (VehiculeIndisponibleException | KilometrageInvalideException e) {
-                System.err.println("Erreur location: " + e.getMessage());
+                System.out.println("Retour V001 ok");
+            } catch (VehiculeIndisponibleException e) {
+                System.out.println("Erreur: " + e.getMessage());
+            } catch (KilometrageInvalideException e) {
+                System.out.println("Erreur km: " + e.getMessage());
             }
 
+            // test vehicule deja loue
             try {
-                flotte.louer("V003", 2); // deja indisponible dans le CSV
+                flotte.louer("V003", 2);
             } catch (VehiculeIndisponibleException e) {
-                System.out.println("Test indisponible OK: " + e.getMessage());
+                System.out.println("Attendu (pas dispo): " + e.getMessage());
             }
 
             flotte.listerVehiculesAEntretenir();
@@ -53,10 +59,10 @@ public class Main {
             GenerateurRapport rapport = new GenerateurRapport();
             rapport.genererTxt("rapports/rapport_flotte.txt", stats);
             rapport.genererCsv("rapports/rapport_flotte.csv", stats);
-            System.out.println("Rapports generes dans le dossier rapports/");
+            System.out.println("Rapports crees dans rapports/");
 
         } catch (IOException e) {
-            System.err.println("Erreur I/O: " + e.getMessage());
+            System.out.println("Erreur fichier: " + e.getMessage());
         }
     }
 }
