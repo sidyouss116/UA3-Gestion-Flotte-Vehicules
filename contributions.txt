@@ -1,0 +1,18 @@
+Contributions - UA3 Projet 3 Gestion Flotte de Vehicules
+=======================================================
+
+Youssef (sidyouss116)
+- Conception de la hierarchie Vehicule / Voiture / Camion / Moto
+- Interface Louable (location et retour)
+- Chargement et validation du fichier CSV (CsvLoader)
+- Calcul des tarifs par type (redéfinition)
+- Point d'entree Main.java
+- README global et structure du depot
+
+Israel (2746640-blip)
+- Exceptions personnalisees (DonneeInvalide, VehiculeIndisponible, KilometrageInvalide)
+- Interface Entretenable
+- Service GestionFlotte (location, retour, entretien)
+- StatistiquesFlotte (revenu, km moyen, taux, top, entretien)
+- GenerateurRapport (CSV et TXT)
+- Fichier de donnees initiales (revue) et rapports
