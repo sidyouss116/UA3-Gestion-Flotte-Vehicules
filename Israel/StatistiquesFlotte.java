@@ -2,16 +2,13 @@ package Israel;
 
 import Youssef.Vehicule;
 
-import java.util.Comparator;
-import java.util.LinkedHashMap;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
-/** Calcul des statistiques de la flotte. SOLID - SRP: statistiques uniquement. */
+// Stats sur la flotte
 public class StatistiquesFlotte {
-    private final List<Vehicule> vehicules;
-    private final double revenuTotal;
+    private List<Vehicule> vehicules;
+    private double revenuTotal;
 
     public StatistiquesFlotte(List<Vehicule> vehicules, double revenuTotal) {
         this.vehicules = vehicules;
@@ -23,57 +20,91 @@ public class StatistiquesFlotte {
     }
 
     public double kilometrageMoyen() {
-        if (vehicules.isEmpty()) {
+        if (vehicules.size() == 0) {
             return 0;
         }
-        return vehicules.stream().mapToInt(Vehicule::getKilometrage).average().orElse(0);
+        int total = 0;
+        for (int i = 0; i < vehicules.size(); i++) {
+            total = total + vehicules.get(i).getKilometrage();
+        }
+        return (double) total / vehicules.size();
     }
 
-    public Map<String, Double> tauxUtilisationParType() {
-        Map<String, Long> totalParType = vehicules.stream()
-                .collect(Collectors.groupingBy(Vehicule::getType, Collectors.counting()));
-        Map<String, Long> louesParType = vehicules.stream()
-                .filter(v -> !v.isDisponible())
-                .collect(Collectors.groupingBy(Vehicule::getType, Collectors.counting()));
-
-        Map<String, Double> taux = new LinkedHashMap<>();
-        for (Map.Entry<String, Long> e : totalParType.entrySet()) {
-            long loues = louesParType.getOrDefault(e.getKey(), 0L);
-            taux.put(e.getKey(), (loues * 100.0) / e.getValue());
+    // % de vehicules loues par type en ce moment
+    public void afficherTauxUtilisation() {
+        String[] types = {"Voiture", "Camion", "Moto"};
+        for (int t = 0; t < types.length; t++) {
+            int total = 0;
+            int loues = 0;
+            for (int i = 0; i < vehicules.size(); i++) {
+                if (vehicules.get(i).getType().equals(types[t])) {
+                    total++;
+                    if (!vehicules.get(i).isDisponible()) {
+                        loues++;
+                    }
+                }
+            }
+            if (total > 0) {
+                double taux = (loues * 100.0) / total;
+                System.out.println("  " + types[t] + ": " + String.format("%.1f", taux) + "%");
+            }
         }
-        return taux;
     }
 
     public List<Vehicule> vehiculesPlusUtilises(int n) {
-        return vehicules.stream()
-                .sorted(Comparator.comparingInt(Vehicule::getNbLocations).reversed())
-                .limit(n)
-                .collect(Collectors.toList());
+        List<Vehicule> copie = new ArrayList<Vehicule>();
+        for (int i = 0; i < vehicules.size(); i++) {
+            copie.add(vehicules.get(i));
+        }
+        // tri simple par nb locations (decroissant)
+        for (int i = 0; i < copie.size() - 1; i++) {
+            for (int j = i + 1; j < copie.size(); j++) {
+                if (copie.get(j).getNbLocations() > copie.get(i).getNbLocations()) {
+                    Vehicule tmp = copie.get(i);
+                    copie.set(i, copie.get(j));
+                    copie.set(j, tmp);
+                }
+            }
+        }
+        List<Vehicule> top = new ArrayList<Vehicule>();
+        for (int i = 0; i < n && i < copie.size(); i++) {
+            top.add(copie.get(i));
+        }
+        return top;
     }
 
     public List<Vehicule> vehiculesAEntretenir() {
-        return vehicules.stream()
-                .filter(Vehicule::isBesoinEntretien)
-                .collect(Collectors.toList());
+        List<Vehicule> liste = new ArrayList<Vehicule>();
+        for (int i = 0; i < vehicules.size(); i++) {
+            if (vehicules.get(i).isBesoinEntretien()) {
+                liste.add(vehicules.get(i));
+            }
+        }
+        return liste;
     }
 
     public void afficher() {
-        System.out.println("========== STATISTIQUES FLOTTE ==========");
-        System.out.printf("Revenu total genere : %.2f $%n", revenuTotal);
-        System.out.printf("Kilometrage moyen   : %.1f km%n", kilometrageMoyen());
-        System.out.println("Taux d'utilisation par type (vehicules actuellement loues) :");
-        tauxUtilisationParType().forEach((type, t) ->
-                System.out.printf("  - %s : %.1f%%%n", type, t));
-        System.out.println("Top vehicules les plus utilises :");
-        vehiculesPlusUtilises(5).forEach(v ->
-                System.out.println("  * " + v.getImmatriculation() + " (" + v.getNbLocations() + " locations)"));
-        System.out.println("Vehicules necessitant un entretien :");
-        List<Vehicule> entretien = vehiculesAEntretenir();
-        if (entretien.isEmpty()) {
-            System.out.println("  (aucun)");
-        } else {
-            entretien.forEach(v -> System.out.println("  * " + v.getImmatriculation() + " - " + v.getType()));
+        System.out.println("===== STATISTIQUES =====");
+        System.out.println("Revenu total: " + String.format("%.2f", revenuTotal) + " $");
+        System.out.println("Km moyen: " + String.format("%.1f", kilometrageMoyen()));
+        System.out.println("Taux dutilisation par type:");
+        afficherTauxUtilisation();
+        System.out.println("Top locations:");
+        List<Vehicule> top = vehiculesPlusUtilises(5);
+        for (int i = 0; i < top.size(); i++) {
+            System.out.println("  " + top.get(i).getImmatriculation()
+                    + " (" + top.get(i).getNbLocations() + ")");
         }
-        System.out.println("=========================================");
+        System.out.println("A entretenir:");
+        List<Vehicule> entretien = vehiculesAEntretenir();
+        if (entretien.size() == 0) {
+            System.out.println("  aucun");
+        } else {
+            for (int i = 0; i < entretien.size(); i++) {
+                System.out.println("  " + entretien.get(i).getImmatriculation()
+                        + " - " + entretien.get(i).getType());
+            }
+        }
+        System.out.println("========================");
     }
 }

@@ -1,6 +1,6 @@
 package Israel;
 
-/** Interface pour le suivi d'entretien / reparation. */
+// Interface pour gerer lentretien des vehicules
 public interface Entretenable {
     void signalerEntretien(String immatriculation) throws DonneeInvalideException;
 
