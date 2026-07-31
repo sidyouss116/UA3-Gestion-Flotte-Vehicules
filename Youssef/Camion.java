@@ -1,9 +1,7 @@
 package Youssef;
 
-/** Vehicule de type camion - tarif majoré (+25 %). */
+// Camion: +25% sur le tarif de base
 public class Camion extends Vehicule {
-    private static final double COEFFICIENT = 1.25;
-
     public Camion(String immatriculation, String marque, String modele, int annee,
                   int kilometrage, double tarifBase, boolean disponible,
                   int nbLocations, int kmParcourusLocations, boolean besoinEntretien) {
@@ -13,7 +11,7 @@ public class Camion extends Vehicule {
 
     @Override
     public double calculerTarif(int nbJours) {
-        return getTarifBase() * COEFFICIENT * nbJours;
+        return getTarifBase() * 1.25 * nbJours;
     }
 
     @Override

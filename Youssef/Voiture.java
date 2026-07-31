@@ -1,6 +1,6 @@
 package Youssef;
 
-/** Vehicule de type voiture - tarif avec coefficient 1.0. */
+// Voiture: tarif = tarifBase * nbJours
 public class Voiture extends Vehicule {
     public Voiture(String immatriculation, String marque, String modele, int annee,
                    int kilometrage, double tarifBase, boolean disponible,

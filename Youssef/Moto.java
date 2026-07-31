@@ -1,9 +1,7 @@
 package Youssef;
 
-/** Vehicule de type moto - tarif reduit (-15 %). */
+// Moto: -15% sur le tarif de base
 public class Moto extends Vehicule {
-    private static final double COEFFICIENT = 0.85;
-
     public Moto(String immatriculation, String marque, String modele, int annee,
                 int kilometrage, double tarifBase, boolean disponible,
                 int nbLocations, int kmParcourusLocations, boolean besoinEntretien) {
@@ -13,7 +11,7 @@ public class Moto extends Vehicule {
 
     @Override
     public double calculerTarif(int nbJours) {
-        return getTarifBase() * COEFFICIENT * nbJours;
+        return getTarifBase() * 0.85 * nbJours;
     }
 
     @Override

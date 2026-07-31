@@ -1,11 +1,6 @@
 package Youssef;
 
-/**
- * Classe abstraite representant un vehicule de la flotte.
- * Facteur commun: attributs partages + tarif de location (redéfini par sous-classe).
- * SOLID - SRP: modelise uniquement un vehicule.
- * SOLID - OCP: nouveaux types via heritage sans modifier cette classe.
- */
+// Classe abstraite pour tous les vehicules de la flotte
 public abstract class Vehicule {
     private final String immatriculation;
     private String marque;
@@ -33,7 +28,7 @@ public abstract class Vehicule {
         this.besoinEntretien = besoinEntretien;
     }
 
-    /** Tarif journalier selon le type de vehicule (redéfinition dans les sous-classes). */
+    // Chaque type calcule son tarif differemment
     public abstract double calculerTarif(int nbJours);
 
     public abstract String getType();
@@ -101,8 +96,8 @@ public abstract class Vehicule {
     @Override
     public String toString() {
         return getType() + " [" + immatriculation + "] " + marque + " " + modele
-                + " (" + annee + ") - km=" + kilometrage
-                + " - dispo=" + disponible
-                + " - locations=" + nbLocations;
+                + " (" + annee + ") km=" + kilometrage
+                + " dispo=" + disponible
+                + " locations=" + nbLocations;
     }
 }

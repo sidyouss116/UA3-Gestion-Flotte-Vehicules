@@ -8,36 +8,34 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Charge les vehicules depuis un fichier CSV.
- * SOLID - SRP: uniquement lecture/validation du CSV.
- */
+// Lecture du fichier CSV des vehicules
 public class CsvLoader {
 
     public List<Vehicule> charger(String cheminFichier) throws IOException {
         List<Vehicule> vehicules = new ArrayList<>();
-        try (BufferedReader br = new BufferedReader(new FileReader(cheminFichier))) {
-            String ligne = br.readLine(); // en-tete
-            int numeroLigne = 1;
-            while ((ligne = br.readLine()) != null) {
-                numeroLigne++;
-                if (ligne.trim().isEmpty()) {
-                    continue;
-                }
-                try {
-                    vehicules.add(parserLigne(ligne, numeroLigne));
-                } catch (DonneeInvalideException e) {
-                    System.err.println("[ERREUR CSV ligne " + numeroLigne + "] " + e.getMessage());
-                }
+        BufferedReader br = new BufferedReader(new FileReader(cheminFichier));
+        String ligne = br.readLine(); // skip header
+        int numeroLigne = 1;
+
+        while ((ligne = br.readLine()) != null) {
+            numeroLigne++;
+            if (ligne.trim().isEmpty()) {
+                continue;
+            }
+            try {
+                vehicules.add(parserLigne(ligne, numeroLigne));
+            } catch (DonneeInvalideException e) {
+                System.out.println("Ligne " + numeroLigne + " ignoree: " + e.getMessage());
             }
         }
+        br.close();
         return vehicules;
     }
 
     private Vehicule parserLigne(String ligne, int numeroLigne) throws DonneeInvalideException {
-        String[] parts = ligne.split(";", -1);
+        String[] parts = ligne.split(";");
         if (parts.length < 11) {
-            throw new DonneeInvalideException("Colonnes manquantes (ligne " + numeroLigne + ")");
+            throw new DonneeInvalideException("Pas assez de colonnes a la ligne " + numeroLigne);
         }
 
         String immatriculation = parts[0].trim();
@@ -45,8 +43,8 @@ public class CsvLoader {
         String marque = parts[2].trim();
         String modele = parts[3].trim();
 
-        if (immatriculation.isEmpty() || type.isEmpty() || marque.isEmpty() || modele.isEmpty()) {
-            throw new DonneeInvalideException("Champ obligatoire vide: " + ligne);
+        if (immatriculation.equals("") || type.equals("") || marque.equals("") || modele.equals("")) {
+            throw new DonneeInvalideException("Champ vide dans: " + ligne);
         }
 
         int annee;
@@ -57,14 +55,14 @@ public class CsvLoader {
             kilometrage = Integer.parseInt(parts[5].trim());
             tarifBase = Double.parseDouble(parts[6].trim());
         } catch (NumberFormatException e) {
-            throw new DonneeInvalideException("Format numerique invalide: " + ligne);
+            throw new DonneeInvalideException("Nombre invalide dans: " + ligne);
         }
 
         if (kilometrage < 0) {
-            throw new DonneeInvalideException("Kilometrage negatif: " + kilometrage);
+            throw new DonneeInvalideException("Kilometrage negatif");
         }
         if (tarifBase < 0) {
-            throw new DonneeInvalideException("Tarif negatif: " + tarifBase);
+            throw new DonneeInvalideException("Tarif negatif");
         }
         if (annee < 1980 || annee > 2030) {
             throw new DonneeInvalideException("Annee invalide: " + annee);
@@ -75,14 +73,17 @@ public class CsvLoader {
         int kmParcourus = Integer.parseInt(parts[9].trim());
         boolean besoinEntretien = Boolean.parseBoolean(parts[10].trim());
 
-        return switch (type.toLowerCase()) {
-            case "voiture" -> new Voiture(immatriculation, marque, modele, annee, kilometrage,
+        if (type.equalsIgnoreCase("Voiture")) {
+            return new Voiture(immatriculation, marque, modele, annee, kilometrage,
                     tarifBase, disponible, nbLocations, kmParcourus, besoinEntretien);
-            case "camion" -> new Camion(immatriculation, marque, modele, annee, kilometrage,
+        } else if (type.equalsIgnoreCase("Camion")) {
+            return new Camion(immatriculation, marque, modele, annee, kilometrage,
                     tarifBase, disponible, nbLocations, kmParcourus, besoinEntretien);
-            case "moto" -> new Moto(immatriculation, marque, modele, annee, kilometrage,
+        } else if (type.equalsIgnoreCase("Moto")) {
+            return new Moto(immatriculation, marque, modele, annee, kilometrage,
                     tarifBase, disponible, nbLocations, kmParcourus, besoinEntretien);
-            default -> throw new DonneeInvalideException("Type de vehicule inconnu: " + type);
-        };
+        } else {
+            throw new DonneeInvalideException("Type inconnu: " + type);
+        }
     }
 }
